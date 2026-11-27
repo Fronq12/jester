@@ -1,0 +1,802 @@
+[
+    {
+        "name": "set 0",
+        "mean_mass": 0.75,
+        "mean_radius": 14.31351638390939,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 1",
+        "mean_mass": 0.7622449816885927,
+        "mean_radius": 14.31711906463611,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 2",
+        "mean_mass": 0.7744899633771853,
+        "mean_radius": 14.32074135720129,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 3",
+        "mean_mass": 0.786734945065778,
+        "mean_radius": 14.32439792533551,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 4",
+        "mean_mass": 0.7989799267543707,
+        "mean_radius": 14.328204587672817,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 5",
+        "mean_mass": 0.8112249084429634,
+        "mean_radius": 14.332388205262912,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 6",
+        "mean_mass": 0.823469890131556,
+        "mean_radius": 14.336309746472075,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 7",
+        "mean_mass": 0.8357148718201487,
+        "mean_radius": 14.340173075629096,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 8",
+        "mean_mass": 0.8479598535087414,
+        "mean_radius": 14.344447355494292,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 9",
+        "mean_mass": 0.860204835197334,
+        "mean_radius": 14.34864507170922,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 10",
+        "mean_mass": 0.8724498168859267,
+        "mean_radius": 14.352948155426843,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 11",
+        "mean_mass": 0.8846947985745194,
+        "mean_radius": 14.357421912719403,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 12",
+        "mean_mass": 0.896939780263112,
+        "mean_radius": 14.36165721694457,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 13",
+        "mean_mass": 0.9091847619517047,
+        "mean_radius": 14.36577505293145,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 14",
+        "mean_mass": 0.9214297436402974,
+        "mean_radius": 14.369801388980143,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 15",
+        "mean_mass": 0.9336747253288901,
+        "mean_radius": 14.373709046421322,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 16",
+        "mean_mass": 0.9459197070174827,
+        "mean_radius": 14.377786227921431,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 17",
+        "mean_mass": 0.9581646887060754,
+        "mean_radius": 14.381947210757488,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 18",
+        "mean_mass": 0.9704096703946681,
+        "mean_radius": 14.385890534715147,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 19",
+        "mean_mass": 0.9826546520832607,
+        "mean_radius": 14.389759757831623,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 20",
+        "mean_mass": 0.9948996337718534,
+        "mean_radius": 14.393555717387793,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 21",
+        "mean_mass": 1.0071446154604462,
+        "mean_radius": 14.397147565261152,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 22",
+        "mean_mass": 1.0193895971490388,
+        "mean_radius": 14.400706311701622,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 23",
+        "mean_mass": 1.0316345788376315,
+        "mean_radius": 14.404216614768597,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 24",
+        "mean_mass": 1.043879560526224,
+        "mean_radius": 14.407492019370853,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 25",
+        "mean_mass": 1.0561245422148169,
+        "mean_radius": 14.410706678923422,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 26",
+        "mean_mass": 1.0683695239034094,
+        "mean_radius": 14.41383151167072,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 27",
+        "mean_mass": 1.0806145055920022,
+        "mean_radius": 14.416563620454163,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 28",
+        "mean_mass": 1.0928594872805948,
+        "mean_radius": 14.4193180175062,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 29",
+        "mean_mass": 1.1051044689691876,
+        "mean_radius": 14.422132333042056,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 30",
+        "mean_mass": 1.1173494506577801,
+        "mean_radius": 14.424749588469979,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 31",
+        "mean_mass": 1.129594432346373,
+        "mean_radius": 14.42726411469981,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 32",
+        "mean_mass": 1.1418394140349655,
+        "mean_radius": 14.429638998493864,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 33",
+        "mean_mass": 1.1540843957235583,
+        "mean_radius": 14.431585911470561,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 34",
+        "mean_mass": 1.1663293774121508,
+        "mean_radius": 14.433387868453252,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 35",
+        "mean_mass": 1.1785743591007436,
+        "mean_radius": 14.435471934824347,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 36",
+        "mean_mass": 1.1908193407893362,
+        "mean_radius": 14.437361631333765,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 37",
+        "mean_mass": 1.203064322477929,
+        "mean_radius": 14.438985380653191,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 38",
+        "mean_mass": 1.2153093041665215,
+        "mean_radius": 14.440475666692123,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 39",
+        "mean_mass": 1.2275542858551143,
+        "mean_radius": 14.441937406799498,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 40",
+        "mean_mass": 1.2397992675437068,
+        "mean_radius": 14.443433186427429,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 41",
+        "mean_mass": 1.2520442492322996,
+        "mean_radius": 14.444587872077294,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 42",
+        "mean_mass": 1.2642892309208924,
+        "mean_radius": 14.445473686012068,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 43",
+        "mean_mass": 1.276534212609485,
+        "mean_radius": 14.446388105316535,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 44",
+        "mean_mass": 1.2887791942980775,
+        "mean_radius": 14.447225164490435,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 45",
+        "mean_mass": 1.3010241759866703,
+        "mean_radius": 14.447793313903139,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 46",
+        "mean_mass": 1.313269157675263,
+        "mean_radius": 14.448247527399374,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 47",
+        "mean_mass": 1.3255141393638556,
+        "mean_radius": 14.448603570992834,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 48",
+        "mean_mass": 1.3377591210524482,
+        "mean_radius": 14.4489165491683,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 49",
+        "mean_mass": 1.350004102741041,
+        "mean_radius": 14.449125747100778,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 50",
+        "mean_mass": 1.3622490844296338,
+        "mean_radius": 14.449076324768141,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 51",
+        "mean_mass": 1.3744940661182263,
+        "mean_radius": 14.448967086132441,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 52",
+        "mean_mass": 1.386739047806819,
+        "mean_radius": 14.448820798373132,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 53",
+        "mean_mass": 1.3989840294954117,
+        "mean_radius": 14.44829373713685,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 54",
+        "mean_mass": 1.4112290111840045,
+        "mean_radius": 14.447622972529148,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 55",
+        "mean_mass": 1.423473992872597,
+        "mean_radius": 14.446786472929906,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 56",
+        "mean_mass": 1.4357189745611896,
+        "mean_radius": 14.445910699848113,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 57",
+        "mean_mass": 1.4479639562497824,
+        "mean_radius": 14.444961450257646,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 58",
+        "mean_mass": 1.4602089379383751,
+        "mean_radius": 14.443786268171948,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 59",
+        "mean_mass": 1.4724539196269677,
+        "mean_radius": 14.442420191325239,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 60",
+        "mean_mass": 1.4846989013155603,
+        "mean_radius": 14.440880259532724,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 61",
+        "mean_mass": 1.496943883004153,
+        "mean_radius": 14.439279981736153,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 62",
+        "mean_mass": 1.5091888646927458,
+        "mean_radius": 14.43768561649534,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 63",
+        "mean_mass": 1.5214338463813384,
+        "mean_radius": 14.435877695347743,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 64",
+        "mean_mass": 1.533678828069931,
+        "mean_radius": 14.433691422411815,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 65",
+        "mean_mass": 1.5459238097585237,
+        "mean_radius": 14.431377474514168,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 66",
+        "mean_mass": 1.5581687914471165,
+        "mean_radius": 14.42898019583465,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 67",
+        "mean_mass": 1.570413773135709,
+        "mean_radius": 14.426327353882803,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 68",
+        "mean_mass": 1.5826587548243016,
+        "mean_radius": 14.423573935790833,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 69",
+        "mean_mass": 1.5949037365128944,
+        "mean_radius": 14.42053145492921,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 70",
+        "mean_mass": 1.6071487182014872,
+        "mean_radius": 14.417439444683293,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 71",
+        "mean_mass": 1.6193936998900798,
+        "mean_radius": 14.41429593745678,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 72",
+        "mean_mass": 1.6316386815786723,
+        "mean_radius": 14.410944164562524,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 73",
+        "mean_mass": 1.643883663267265,
+        "mean_radius": 14.407414137975579,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 74",
+        "mean_mass": 1.6561286449558579,
+        "mean_radius": 14.403406897136344,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 75",
+        "mean_mass": 1.6683736266444504,
+        "mean_radius": 14.399266595389133,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 76",
+        "mean_mass": 1.680618608333043,
+        "mean_radius": 14.3951438429522,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 77",
+        "mean_mass": 1.6928635900216358,
+        "mean_radius": 14.390895367235462,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 78",
+        "mean_mass": 1.7051085717102286,
+        "mean_radius": 14.38635868632913,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 79",
+        "mean_mass": 1.7173535533988211,
+        "mean_radius": 14.381629515007583,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 80",
+        "mean_mass": 1.7295985350874137,
+        "mean_radius": 14.37673183517242,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 81",
+        "mean_mass": 1.7418435167760065,
+        "mean_radius": 14.371670654929986,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 82",
+        "mean_mass": 1.7540884984645992,
+        "mean_radius": 14.366481115565186,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 83",
+        "mean_mass": 1.7663334801531918,
+        "mean_radius": 14.361044891791849,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 84",
+        "mean_mass": 1.7785784618417846,
+        "mean_radius": 14.35535316288338,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 85",
+        "mean_mass": 1.7908234435303771,
+        "mean_radius": 14.349288752336813,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 86",
+        "mean_mass": 1.80306842521897,
+        "mean_radius": 14.343079173948542,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 87",
+        "mean_mass": 1.8153134069075625,
+        "mean_radius": 14.336785116581092,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 88",
+        "mean_mass": 1.8275583885961553,
+        "mean_radius": 14.330087492927328,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 89",
+        "mean_mass": 1.8398033702847478,
+        "mean_radius": 14.323287184919916,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 90",
+        "mean_mass": 1.8520483519733406,
+        "mean_radius": 14.316239834776573,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 91",
+        "mean_mass": 1.8642933336619332,
+        "mean_radius": 14.30890788284572,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 92",
+        "mean_mass": 1.876538315350526,
+        "mean_radius": 14.301271889414881,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 93",
+        "mean_mass": 1.8887832970391185,
+        "mean_radius": 14.293411289048217,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 94",
+        "mean_mass": 1.9010282787277113,
+        "mean_radius": 14.285364064808084,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 95",
+        "mean_mass": 1.9132732604163039,
+        "mean_radius": 14.277011506211103,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 96",
+        "mean_mass": 1.9255182421048966,
+        "mean_radius": 14.268456654540687,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 97",
+        "mean_mass": 1.9377632237934892,
+        "mean_radius": 14.259714062579803,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 98",
+        "mean_mass": 1.950008205482082,
+        "mean_radius": 14.250551158753678,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    },
+    {
+        "name": "set 99",
+        "mean_mass": 1.9622531871706745,
+        "mean_radius": 14.171448016767053,
+        "std_mass": 0.1,
+        "std_radius": 0.1,
+        "correlation": 0.0
+    }
+]

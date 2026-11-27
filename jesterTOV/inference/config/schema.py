@@ -30,6 +30,7 @@ from .schemas.eos import (
     MetamodelCSEEOSConfig,
     MetamodelPeakCSEEOSConfig,
     SpectralEOSConfig,
+    MetamodelCSEPTEOSConfig,
     EOSConfig,
 )
 
@@ -37,6 +38,7 @@ from .schemas.eos import (
 from .schemas.tov import (
     BaseTOVConfig,
     GRTOVConfig,
+    GRptTOVConfig,
     AnisotropyTOVConfig,
     TOVConfig,
 )
@@ -240,10 +242,12 @@ __all__ = [
     "MetamodelCSEEOSConfig",
     "MetamodelPeakCSEEOSConfig",
     "SpectralEOSConfig",
+    "MetamodelCSEPTEOSConfig",
     "EOSConfig",
     # TOV
     "BaseTOVConfig",
     "GRTOVConfig",
+    "GRptTOVConfig",
     "AnisotropyTOVConfig",
     "TOVConfig",
     # Likelihoods

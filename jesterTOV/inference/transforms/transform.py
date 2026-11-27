@@ -9,6 +9,7 @@ from jesterTOV.eos.base import Interpolate_EOS_model
 from jesterTOV.eos.metamodel import (
     MetaModel_EOS_model,
     MetaModel_with_CSE_EOS_model,
+    MetaModel_with_CSE_PT_EOS_model,
     MetaModel_with_peakCSE_EOS_model,
 )
 from jesterTOV.eos.spectral import SpectralDecomposition_EOS_model
@@ -19,10 +20,12 @@ from jesterTOV.inference.config.schema import (
     BaseEOSConfig,
     MetamodelEOSConfig,
     MetamodelCSEEOSConfig,
+    MetamodelCSEPTEOSConfig,
     MetamodelPeakCSEEOSConfig,
     SpectralEOSConfig,
     BaseTOVConfig,
     GRTOVConfig,
+    GRptTOVConfig,
     AnisotropyTOVConfig,
 )
 from jesterTOV.inference.likelihoods.constraints import check_all_constraints
@@ -251,6 +254,18 @@ class JesterTransform(NtoMTransform):
                 crust_name=config.crust_name,
             )
 
+        elif isinstance(config, MetamodelCSEPTEOSConfig):
+            return MetaModel_with_CSE_PT_EOS_model(
+                nsat=0.16,
+                nmin_MM_nsat=config.nmin_MM_nsat,
+                nmax_nsat=config.nmax_nsat,
+                max_nbreak_nsat=max_nbreak_nsat,
+                ndat_metamodel=config.ndat_metamodel,
+                ndat_CSE=config.ndat_CSE,
+                nb_CSE=config.nb_CSE,
+                crust_name=config.crust_name,
+            )
+
         elif isinstance(config, MetamodelPeakCSEEOSConfig):
             return MetaModel_with_peakCSE_EOS_model(
                 nsat=0.16,
@@ -297,6 +312,11 @@ class JesterTransform(NtoMTransform):
         if isinstance(config, GRTOVConfig):
             return GRTOVSolver()
 
+        elif isinstance(config, GRptTOVConfig):
+            from jesterTOV.tov.gr_pt import GRptTOVSolver
+            
+            return GRptTOVSolver()
+        
         elif isinstance(config, AnisotropyTOVConfig):
             from jesterTOV.tov.anisotropy import AnisotropyTOVSolver
 

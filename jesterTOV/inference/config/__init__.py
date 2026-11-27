@@ -8,6 +8,7 @@ from .schema import (
     MetamodelEOSConfig,
     MetamodelCSEEOSConfig,
     SpectralEOSConfig,
+    MetamodelCSEPTEOSConfig,
     EOSConfig,
     # TOV
     BaseTOVConfig,
@@ -50,6 +51,7 @@ __all__ = [
     "MetamodelEOSConfig",
     "MetamodelCSEEOSConfig",
     "SpectralEOSConfig",
+    "MetamodelCSEPTEOSConfig",
     "EOSConfig",
     # TOV
     "BaseTOVConfig",

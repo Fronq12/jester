@@ -20,6 +20,7 @@ from .config.parser import load_config
 from .config.schema import (
     InferenceConfig,
     MetamodelCSEEOSConfig,
+    MetamodelCSEPTEOSConfig,
     MetamodelPeakCSEEOSConfig,
     BaseMetamodelEOSConfig,
     GWLikelihoodConfig,
@@ -98,6 +99,25 @@ def determine_keep_names(
                 "ChiEFT likelihood enabled: 'nbreak' is fixed, will appear in transform output via fixed_params"
             )
 
+    if chieft_enabled and isinstance(config.eos, MetamodelCSEPTEOSConfig): # check nbreak in phase transition as well
+        if "nbreak" not in prior.parameter_names and "nbreak" not in _fixed:
+            raise ValueError(
+                "ChiEFT likelihood is enabled with metamodel_cse_pt but 'nbreak' parameter is not in the prior. "
+                "Please add 'nbreak' to your prior specification file. "
+                f"Current prior parameters: {prior.parameter_names}"
+            )
+        # Only add to keep_names if nbreak is sampled (not fixed).
+        # Fixed parameters are already added to the transform output automatically.
+        if "nbreak" in prior.parameter_names:
+            keep_names.append("nbreak")
+            logger.info(
+                "ChiEFT likelihood enabled: 'nbreak' parameter will be preserved in transform output"
+            )
+        else:
+            logger.info(
+                "ChiEFT likelihood enabled: 'nbreak' is fixed, will appear in transform output via fixed_params"
+            )
+
     return keep_names if keep_names else None
 
 
@@ -122,6 +142,7 @@ def setup_prior(config: InferenceConfig) -> tuple[CombinePrior, dict[str, float]
 
     # Determine conditional parameters
     nb_CSE = config.eos.nb_CSE if isinstance(config.eos, MetamodelCSEEOSConfig) else 0
+    nb_CSE = config.eos.nb_CSE if isinstance(config.eos, MetamodelCSEPTEOSConfig) else 0 # NOTE the frank EOS must be added here in order to automatically include the cse priors useing the parser function 
     # peakCSE uses nbreak as a core parameter (not gated by nb_CSE)
     include_nbreak = isinstance(config.eos, MetamodelPeakCSEEOSConfig)
 
@@ -189,6 +210,40 @@ def setup_transform(
     # TODO: in a future version, need to improve this...
     max_nbreak_nsat = None
     if isinstance(config.eos, MetamodelCSEEOSConfig):
+        config_value = config.eos.max_nbreak_nsat
+        prior_value = None
+
+        if prior is not None:
+            from .base.prior import UniformPrior
+
+            for param_prior in prior.base_prior:
+                if "nbreak" in param_prior.parameter_names:
+                    if isinstance(param_prior, UniformPrior):
+                        nsat = 0.16  # saturation density in fm^-3
+                        prior_value = param_prior.xmax / nsat
+                    break
+
+        if config_value is not None and prior_value is not None:
+            if not np.isclose(config_value, prior_value, rtol=1e-3):
+                raise ValueError(
+                    f"eos.max_nbreak_nsat in config ({config_value:.4f} n_sat) does not "
+                    f"match the upper bound of the nbreak prior ({prior_value:.4f} n_sat). "
+                    "Either remove max_nbreak_nsat from the eos config to derive it "
+                    "automatically from the nbreak prior, or update the prior bound to match."
+                )
+            max_nbreak_nsat = config_value
+        elif prior_value is not None:
+            max_nbreak_nsat = prior_value
+            logger.info(
+                f"Derived max_nbreak from nbreak prior: {prior_value:.4f} n_sat"
+            )
+        elif config_value is not None:
+            max_nbreak_nsat = config_value
+            logger.info(
+                f"Using max_nbreak_nsat from eos config: {config_value:.4f} n_sat"
+            )
+
+    if isinstance(config.eos, MetamodelCSEPTEOSConfig):
         config_value = config.eos.max_nbreak_nsat
         prior_value = None
 
@@ -825,6 +880,10 @@ def main(config_path: str) -> None:
     # Log transform details
     logger.info(f"EOS type: {config.eos.type}")
     if isinstance(config.eos, MetamodelCSEEOSConfig):
+        logger.info(f"  nb_CSE: {config.eos.nb_CSE}")
+        if config.eos.max_nbreak_nsat is not None:
+            logger.info(f"  max_nbreak_nsat: {config.eos.max_nbreak_nsat:.4f} n_sat") # print max nbreak to loger terminal
+    if isinstance(config.eos, MetamodelCSEPTEOSConfig):
         logger.info(f"  nb_CSE: {config.eos.nb_CSE}")
         if config.eos.max_nbreak_nsat is not None:
             logger.info(f"  max_nbreak_nsat: {config.eos.max_nbreak_nsat:.4f} n_sat")

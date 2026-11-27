@@ -55,6 +55,19 @@ class GRTOVConfig(BaseTOVConfig):
 
     type: Literal["gr"] = "gr"  # type: ignore[override]  # Literal["gr"] ⊂ str
 
+class GRptTOVConfig(BaseTOVConfig):
+    """Configuration for the General Relativity TOV solver including a first order phase transition correction.
+
+    This is the default solver. No additional parameters beyond those
+    in BaseTOVConfig are required.
+
+    Attributes
+    ----------
+    type : Literal["gr_pt"]
+        TOV solver type identifier
+    """
+
+    type: Literal["gr_pt"] = "gr_pt"  # type: ignore[override]  # Literal["gr_pt"] ⊂ str
 
 class AnisotropyTOVConfig(BaseTOVConfig):
     """Configuration for the post-TOV solver with beyond-GR corrections.
@@ -73,6 +86,6 @@ class AnisotropyTOVConfig(BaseTOVConfig):
 
 
 TOVConfig = Annotated[
-    Union[GRTOVConfig, AnisotropyTOVConfig],
+    Union[GRTOVConfig, GRptTOVConfig, AnisotropyTOVConfig],
     Discriminator("type"),
 ]

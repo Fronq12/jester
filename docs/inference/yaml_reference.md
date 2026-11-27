@@ -92,6 +92,39 @@ eos:
 
 ::::
 
+### Metamodel CSE with phase transition 
+
+The metamodel with speed-of-sound extension (CSE) as described above. Accomodating a phase transition via the auxiliary paramers; onset number density and corresponding number density jump. The corresponding Python class is {class}`~jesterTOV.eos.metamodel.MetaModel_with_CSE_PT_EOS_model`. The Pydantic config schema is {class}`~jesterTOV.inference.config.schema.MetamodelCSEPTEOSConfig`.
+
+::::{dropdown} **Metamodel CSE with phase transition configuration**
+
+```yaml
+eos:
+  type: "metamodel_cse_pt"       # Required: EOS parametrization type
+  nb_CSE: 8                   # Number of CSE enforcement points (must be > 0)
+  ndat_CSE: 100               # Number of grid points for the CSE density region
+  max_nbreak_nsat: null       # Maximum breaking density in units of n_sat (optional)
+  ndat_metamodel: 100         # Number of points for EOS table
+  nmax_nsat: 25.0             # Maximum density (in units of saturation density)
+  nmin_MM_nsat: 0.75          # Minimum density for metamodel (in units of n_sat)
+  crust_name: "DH"            # Crust model (any file in jesterTOV/crust_files, e.g. "DH", "BPS", "SLy")
+```
+
+**Field Details:**
+
+- **`nb_CSE`** (`int`, default: `8`) - Number of CSE enforcement grid points (must be > 0)
+- **`ndat_CSE`** (`int`, default: `100`) - Number of density grid points for the CSE region
+- **`max_nbreak_nsat`** (`float | null`, default: `null`) - Maximum allowed breaking density in units of saturation density. If set, must be consistent with the upper bound of the `nbreak` prior.
+- **`ndat_metamodel`** (`int`, default: `100`) - Number of points for metamodel EOS table
+- **`nmax_nsat`** (`float`, default: `25.0`) - Maximum density in units of saturation density
+- **`nmin_MM_nsat`** (`float`, default: `0.75`) - Starting density for metamodel grid as fraction of saturation density
+- **`crust_name`** (`str`, default: `"DH"`) - Crust model name, matching any `.npz` file in `jesterTOV/crust_files` (e.g. `"DH"`, `"BPS"`, `"SLy"`)
+
+**Requirements:**
+- `nb_CSE` must be > 0 for this parametrization
+
+::::
+
 ### Metamodel PeakCSE
 
 The metamodel with peak speed-of-sound extension (PeakCSE) is a variant of the CSE parametrization that models a peak feature in the speed of sound at high densities. The corresponding Python class is {class}`~jesterTOV.eos.metamodel.MetaModel_with_PeakCSE_EOS_model`. The Pydantic config schema is {class}`~jesterTOV.inference.config.schema.MetamodelPeakCSEEOSConfig`.
@@ -176,6 +209,30 @@ tov:
 **Field Details:**
 
 - **`type`** (`str`) - Must be `"gr"` for this solver
+- **`min_nsat_TOV`** (`float`, default: `0.75`) - Minimum central density for TOV integration in units of saturation density
+- **`ndat_TOV`** (`int`, default: `100`) - Number of data points for TOV integration
+- **`nb_masses`** (`int`, default: `100`) - Number of masses to sample when constructing the M-R-Λ family (see {class}`~jesterTOV.tov.data_classes.FamilyData`)
+
+::::
+
+### General Relativity includeing phase transition correction 
+
+This GR TOV solver integrates the Tolman–Oppenheimer–Volkoff equations in full General Relativity. It incorperates a correction to discontinuities due to first order phase transitions. It requires no additional theory parameters. The corresponding Python class is {class}`~jesterTOV.tov.gr_pt.GRptTOVSolver`. The Pydantic config schema is {class}`~jesterTOV.inference.config.schema.GRptTOVConfig`.
+
+::::{dropdown} **GR pt TOV Solver configuration**
+:open:
+
+```yaml
+tov:
+  type: "gr_pt"          # TOV solver type
+  min_nsat_TOV: 0.75  # Minimum central density for TOV integration (in units of n_sat)
+  ndat_TOV: 100       # Number of data points for TOV integration
+  nb_masses: 100      # Number of masses for M-R-Λ family construction
+```
+
+**Field Details:**
+
+- **`type`** (`str`) - Must be `"gr_pt"` for this solver
 - **`min_nsat_TOV`** (`float`, default: `0.75`) - Minimum central density for TOV integration in units of saturation density
 - **`ndat_TOV`** (`int`, default: `100`) - Number of data points for TOV integration
 - **`nb_masses`** (`int`, default: `100`) - Number of masses to sample when constructing the M-R-Λ family (see {class}`~jesterTOV.tov.data_classes.FamilyData`)

@@ -179,6 +179,41 @@ class SpectralEOSConfig(BaseEOSConfig):
         return v
 
 
+class MetamodelCSEPTEOSConfig(BaseMetamodelEOSConfig):
+    """
+    Configuration for Meta Model with cse extension accomodating phase transition 
+    of marked by their onset number density and number density jump
+
+    Attributes
+    ----------
+    type : Literal["metamodel_cse_pt"]
+        EOS type identifier
+    nb_CSE : int
+        Number of CSE parameters (must be > 0, typically 4-8)
+    ndat_CSE : int
+        Number of density grid points for the CSE region (default: 100)
+    max_nbreak_nsat : float | None
+        Maximum allowed breaking density in units of nsat (default: None,
+        meaning no upper bound beyond the prior). If specified, this must
+        be consistent with the upper bound of the ``nbreak`` prior; an
+        error is raised if they disagree.
+    """
+    type: Literal["metamodel_cse_pt"] = "metamodel_cse_pt"
+    nb_CSE: int = 8
+    ndat_CSE: int = 100
+    max_nbreak_nsat: float | None = None
+
+    @field_validator("nb_CSE") #Check if there are any cse grid points requested
+    @classmethod
+    def _validate_nb_cse(cls, v: int) -> int:
+        if v <= 0:
+            raise ValueError(
+                "nb_CSE must be > 0 for type='metamodel_cse'. "
+                "Use type='metamodel' for standard metamodel without CSE."
+            )
+        return v
+
+
 # Discriminated union of all EOS types
 EOSConfig = Annotated[
     Union[
@@ -186,6 +221,7 @@ EOSConfig = Annotated[
         MetamodelCSEEOSConfig,
         MetamodelPeakCSEEOSConfig,
         SpectralEOSConfig,
+        MetamodelCSEPTEOSConfig,
     ],
     Discriminator("type"),
 ]
