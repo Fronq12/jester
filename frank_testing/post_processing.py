@@ -135,7 +135,9 @@ npt_prior_at_0 = 1 / 0.8
 
 from scipy.stats import norm
 from scipy.special import logit
-from sklearn.neighbors import KernelDensity
+# KDE method of https://github.com/tillahoffmann/asymmetric_kde/blob/master/example.py 
+from asymmetric_kde import ImproperGammaEstimator, ProperGammaEstimator, GaussianEstimator
+
 
 # NOTE the below functions are copies from the website "https://medium.com/data-science/bounded-kernel-density-estimation-2082dff3f47f"
 def silverman_bandwidth(x_data: np.ndarray) -> float:
@@ -167,7 +169,7 @@ def reflective_kde(x_data: np.ndarray, x_prediction: np.ndarray) -> np.ndarray: 
     x_data_augmented = np.stack((-x_data, x_data))
     reflective_densities = basic_kde(x_data_augmented, x_prediction, h)
     # Discard left and right reflected samples and normalize density by 1/3
-    return 3 * reflective_densities 
+    return 2 * reflective_densities 
 
 def transformed_kde(x_data: np.ndarray, x_prediction: np.ndarray) -> np.ndarray: # NOTE does not work as the predictions approach zero; as logit(0)= -inf
     x_data_logit = logit(x_data)
@@ -195,13 +197,13 @@ def savage_dickey_ratio(posterior: dict):
     delta_n = delta_n[mask]
 
     deln_kde = gaussian_kde(delta_n)
-    # deln_eval = deln_kde.pdf(0.01)
-    deln_eval = transformed_kde(delta_n, np.array([1e-2]))
+    deln_eval = deln_kde.pdf(0.01)
+    # deln_eval = transformed_kde(delta_n, np.array([1e-2]))
     deln_sddr = deln_eval / deln_prior_at_0 # Devide pdfs avalutated in the same points
 
     npt_kde = gaussian_kde(n_pt)
-    # npt_eval = npt_kde(0.01)
-    npt_eval = reflective_kde(n_pt, np.array([0]))
+    npt_eval = npt_kde(0.01)
+    # npt_eval = reflective_kde(n_pt, np.array([0]))
     npt_sddr = npt_eval / npt_prior_at_0
 
 
@@ -217,29 +219,26 @@ def compare_kde(posterior: dict):
     n_pt = n_pt[mask]
     delta_n = delta_n[mask]
 
-    # delta_n_augmented = np.stack([-delta_n, delta_n])
-    deln_kde = gaussian_kde(delta_n, bw_method="silverman")
-    # ref_kde = gaussian_kde(-delta_n)
-    # comb_kde = gaussian_kde(delta_n_augmented)
-    
-    # h = silverman_bandwidth(delta_n)
-    # skl_kde = KernelDensity(bandwidth=h, kernel= "tophat").fit(np.concatenate(delta_n, delta_n))
-    x_eval = np.linspace(-0.2, 0.4, num= 200)
-    eval_bounded = np.linspace(0.01, np.nanmax(delta_n), num = 200)
+    h = silverman_bandwidth(delta_n)
+    scip_kde = gaussian_kde(delta_n, bw_method="silverman")
+    asym_kde = GaussianEstimator(delta_n, )#ProperGammaEstimator(delta_n, h)
 
-    # logdens_skl = skl_kde.score_samples(x_eval)
-    # eval_skl = np.exp(logdens_skl)
+    x_eval = np.linspace(-0.2, 0.4, num= 200)
+    eval_bounded = np.linspace(0, np.nanmax(delta_n), num = 200)
+
 
     comb_kde_eval = reflective_kde(delta_n, x_eval)
-    transf_eval = transformed_kde(delta_n, eval_bounded)
-    sci_eval = deln_kde(x_eval)
+    # transf_eval = transformed_kde(delta_n, eval_bounded)
+    scip_eval = scip_kde(x_eval)
+    asym_eval = asym_kde.evaluate(eval_bounded)
 
     plt.figure()
 
-    plt.plot(eval_bounded, transf_eval, label= "transformed kde")
+    # plt.plot(eval_bounded, transf_eval, label= "transformed kde")
     plt.plot(x_eval, comb_kde_eval, label= "combined kde")
-    plt.plot(x_eval, sci_eval, label= "kde by scipy")
-    # plt.plot(x_eval, eval_skl, label= "sklearn kde")
+    plt.plot(x_eval, scip_eval, label= "kde by scipy")
+    plt.plot(eval_bounded, asym_eval, label= "asymmetric_kde method")
+
 
     # plt.plot(eval_bounded, comb_bound_eval, label = "truncated mirror")
     plt.hist(delta_n, bins= 30, label="posterior samples phase transition", density= True)
@@ -253,7 +252,7 @@ def compare_kde(posterior: dict):
 
 
 # #---------------get bayes factors -------------------------
-posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_1pt)
+posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_nopt)
 posterior_Hnopt, metadata_Hnopt = get_meta_and_posterior(no_pt_eos_no_pt_injection)
 
 deln_bayes, npt_bayes = savage_dickey_ratio(posterior_Hpt)
