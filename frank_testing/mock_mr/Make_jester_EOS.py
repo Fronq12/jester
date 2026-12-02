@@ -48,6 +48,9 @@ eos_model = MetaModel_with_CSE_PT_EOS_model(
     ndat_metamodel= NDAT_METAMODEL,
     nb_CSE= NB_CSE
     )
+print(f"jitting the construction function")
+construct = jax.jit(eos_model.construct_eos)
+construct_old = jax.jit(eos_model_old.construct_eos)
 
 #TODO just incorporate the EOS sampleing as did before.
 #----- prior building-----------
@@ -167,7 +170,8 @@ def sample_jester_EOS(n_samples, req_mass):
         n_attempts += 1
 
         try:
-            eos_data = eos_model.construct_eos({**params, "E_sat": E_SAT_FIXED, "n_pt": 0, "delta_n" : 0})# type: ignore # Give prior ranges and fix E_sat and nbreak
+            eos_data = construct_old({**params, "E_sat": E_SAT_FIXED})
+            # eos_data = eos_model.construct_eos({**params, "E_sat": E_SAT_FIXED, "n_pt": -1, "delta_n" : -1})# type: ignore # Give prior ranges and fix E_sat and nbreak
         except Exception as e:
             print(f"  Attempt {n_attempts} failed: Failed to construct jester EOS")
             print(f"    Error: {e}")
@@ -259,6 +263,20 @@ def compare_solvers(eos_data,
 #------------------------------------------------------------------
 
 #--------plot functions-------
+
+def get_nTOV(eos_data: EOSData):
+    sol: FamilyData = solver.construct_family(eos_data, 200, 1.0)
+    M, log10_pc, R, Lambdas = sol.masses, sol.log10pcs, sol.radii, sol.lambdas
+    tov_idx = jnp.nanargmax(M)
+    max_log10_pc = log10_pc[tov_idx]
+    pc_max = 10**max_log10_pc
+
+
+    ps, ns = eos_data.ps, eos_data.ns
+
+    n_TOV = utils.interp_in_logspace(pc_max, ps, ns)
+    return pc_max, n_TOV, M, R, Lambdas
+
 def make_subplots_microscopic(eos_data, 
                               add_path: str = ""):
     ns, es, ps, cs2 = eos_data.ns, eos_data.es, eos_data.ps, eos_data.cs2
@@ -269,6 +287,9 @@ def make_subplots_microscopic(eos_data,
     es_plots = es / utils.MeV_fm_inv3_to_geometric
     ps_plots = ps / utils.MeV_fm_inv3_to_geometric
 
+
+    p_max, n_TOV,  M, R, Lambdas = get_nTOV(eos_data) 
+    n_TOV = n_TOV / utils.fm_inv3_to_geometric / nsat
     n_max = 6 #nsat
     cond = ns_plots <= n_max
     ns_plots = ns_plots[cond]
@@ -278,18 +299,21 @@ def make_subplots_microscopic(eos_data,
     # p(n)
     plt.subplot(221)
     plt.plot(ns_plots, ps_plots)
+    # plt.axvline(n_TOV, color= "b", ls= "--")
     plt.xlabel(r"$n$ [$n_{\rm{sat}}$]")
     plt.ylabel(r"$p$ [MeV/fm$^3$]")
 
     # e(n)
     plt.subplot(222)
     plt.plot(ns_plots, es_plots)
+    # plt.axvline(n_TOV, color= "b", ls= "--")
     plt.xlabel(r"$n$ [$n_{\rm{sat}}$]")
     plt.ylabel(r"$e$ [MeV/fm$^3$]")
 
     # cs2(n)
     plt.subplot(223)
     plt.plot(ns_plots, cs2)
+    # plt.axvline(n_TOV, color= "b", ls= "--")
     plt.xlabel(r"$n$ [$n_{\rm{sat}}$]")
     plt.ylabel(r"$c_s^2$")
     plt.axvline(0.5, color = "red", label = "Crust-core transition")
@@ -339,10 +363,13 @@ def make_MR_ML_Plot(eos_data,
 
 #--------injection npz functions------
 def make_injection_npz(eos_data: EOSData, params: dict, add_path: str = "", dn = None, npt = None):
-    sol: FamilyData = solver.construct_family(eos_data, 200, 1.0)
-    M, R, Lambdas = sol.masses, sol.radii, sol.lambdas
+    # sol: FamilyData = solver.construct_family(eos_data, 200, 1.0)
+    # M, R, Lambdas = sol.masses, sol.radii, sol.lambdas
+    pc_TOV, n_TOV, M, R, Lambdas = get_nTOV(eos_data)
     ns, es, ps, cs2 = eos_data.ns, eos_data.es, eos_data.ps, eos_data.cs2
 
+    n_TOV = n_TOV / utils.fm_inv3_to_geometric 
+    print(f"ntov = {n_TOV} fm^-3")
     cond = (dn is not None) & (npt is not None) 
     if cond:
         np.savez(
@@ -356,6 +383,7 @@ def make_injection_npz(eos_data: EOSData, params: dict, add_path: str = "", dn =
             Lambdas_EOS = Lambdas, 
             delta_n = dn, #type: ignore
             n_pt = npt, #type: ignore 
+            n_TOV = n_TOV,
             **params # ** umpacs the dictionary
         )
         print("saved including phase transition parameters")
@@ -369,6 +397,7 @@ def make_injection_npz(eos_data: EOSData, params: dict, add_path: str = "", dn =
             e = es, 
             cs2 = cs2,
             Lambdas_EOS = Lambdas, 
+            n_TOV = n_TOV,
             **params # ** umpacs the dictionary
         )
         print("Saved without phase transition parameters")
@@ -377,7 +406,7 @@ def make_injection_npz(eos_data: EOSData, params: dict, add_path: str = "", dn =
 #-------------------------------------
 
 
-# ------------sample and built EOSnpz--------------
+# ------------sample and built EOS npz--------------
 # params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set .
 print("sampling EOS")
 valid_params, n_attempts = sample_jester_EOS(n_samples= 1, req_mass= 2) # Sampling a jester EOS containing a certain mass 
@@ -387,28 +416,26 @@ params_dict = valid_params[0]
 #     print(key)
 print("nbreak is",params_dict["nbreak"] / nsat)
 
-print(f"jitting the construction function and createing plots etc.")
-construct = jax.jit(eos_model.construct_eos)
-construct_old = jax.jit(eos_model_old.construct_eos)
-
 eos_no_pt: EOSData = construct({**params_dict, "n_pt": 1.5*nsat, "delta_n" : 0.01}) # Pass None to not force a phase transition 
-eos_1_pt: EOSData = construct({**params_dict, 
-                               "n_pt": 1.5* nsat, 
-                               "delta_n": 1*nsat
-                               }
-                             )
+# eos_1_pt: EOSData = construct({**params_dict, 
+#                                "n_pt": 1.5* nsat, 
+#                                "delta_n": 1*nsat
+#                                }
+#                              )
 
 make_injection_npz(eos_no_pt, params = params_dict, add_path= "_noPT")
-make_injection_npz(eos_1_pt, params= params_dict, add_path= "_1PT", dn = 1*nsat, npt= 1.5*nsat)
-make_MR_ML_Plot(eos_no_pt, "_no_PT")
-make_MR_ML_Plot(eos_1_pt, "_1PT")
-make_subplots_microscopic(eos_no_pt,"_1PT")
+# make_injection_npz(eos_1_pt, params= params_dict, add_path= "_1PT", dn = 1*nsat, npt= 1.5*nsat)
+# make_MR_ML_Plot(eos_no_pt, "_no_PT")
+# make_MR_ML_Plot(eos_1_pt, "_1PT")
+# make_subplots_microscopic(eos_1_pt,"_1PT")
+
+
 
 print(f"DONE, if no errors u good")
 
-# pc_max_1pt = solver._get_pc_max(eos_1_pt)
-# sol = solver.solve(eos_1_pt, pc_max_1pt, params_dict)
-# print(f"the max pc is {pc_max_1pt / utils.MeV_fm_inv3_to_geometric} the corresponding mass is: {sol}")
+# sol: FamilyData = solver.construct_family(eos_1_pt, 500, 1.0)
+# masses = sol.masses
+# print(np.max(masses))
 
 
 #-----------Do some testeing-----------------------

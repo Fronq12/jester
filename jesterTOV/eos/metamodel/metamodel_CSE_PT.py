@@ -153,10 +153,22 @@ class MetaModel_with_CSE_PT_EOS_model(Interpolate_EOS_model):
 
             The phase transition paramers are the onset number density and the number density jumpt delta_n 
             of the phase transition. 
+
+            If the onset density lies below the break density, the break density is set to the 
+            onset density value.
         """
 
         # Extract break density
         nbreak = params["nbreak"]
+
+        # Extract phase transition parameters
+        # NOTE The start and end of pt can be modulated by setting them explicitally when calling this function
+        n_pt = params["n_pt"] #onset density  
+        delta_n = params["delta_n"] # density jump
+
+        #Set the break density to the onset density if n_pt < nbreak
+        break_cond = (n_pt >=0) & (n_pt < nbreak)
+        nbreak = jnp.where(break_cond, n_pt, nbreak)
 
         # Convert individual CSE grid point parameters to arrays
         ngrids_u = jnp.array([params[f"n_CSE_{i}_u"] for i in range(self.nb_CSE)])
@@ -206,18 +218,16 @@ class MetaModel_with_CSE_PT_EOS_model(Interpolate_EOS_model):
         ngrids = jnp.concatenate((jnp.array([nbreak]), ngrids))
         cs2grids = jnp.concatenate((jnp.array([cs2_break]), cs2grids))
         cs2_extension_function1 = lambda n: jnp.interp(n, ngrids, cs2grids) 
-
-        # NOTE The start and end of pt can be modulated by setting them explicitally when calling this function
-        # Define conditional that sets the interval between n0_start up to n0_end to zero 
-        n_pt = params["n_pt"] #start of the phase transition 
-        delta_n = params["delta_n"]
-        condition = (delta_n >= 1e-2) & (n_pt >= nbreak)
+        
+        condition = (delta_n >= 0) & (n_pt >= 0) 
         # n0_end1 = n_pt + delta_n if condition else 0 #end of the phase transition
-        if (n_pt is not None) & (delta_n is not None): #NOTE this might be unnesacarry precaution
-            n0_end1 = jnp.where(condition, n_pt + delta_n, 0)
-        else: 
-            n0_end1 = 0
+        # if (n_pt is not None) & (delta_n is not None): #NOTE this is unnesacarry precaution
+        #     n0_end1 = jnp.where(condition, n_pt + delta_n, 0)
+        # else: 
+        #     n0_end1 = 0
+        n0_end1 = jnp.where(condition, n_pt + delta_n, 0)
 
+        # Define conditional that sets the interval between n0_start up to n0_end to zero 
         cs2_extension_function2 = lambda m: jnp.where( #accomodateing one phase transition 
             # (n0_start1 <= m) & (m < n0_end1) | (n0_start2 <= m) & (m < n0_end2), # Might be nice once we want double PT
             (n_pt <= m) & (m <= n0_end1),
