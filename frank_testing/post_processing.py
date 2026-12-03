@@ -8,12 +8,16 @@ from scipy.stats import gaussian_kde
 
 outdir = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/figures"
 
+"--------~File paths~----------"
 tight_prior_1pt = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/h5results/results_new_eos_1pt.h5"
 broad_prior_1pt = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/h5results_1pt/results_small_prior_dim.h5"
 # broad_prior_1pt = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/h5results_1pt/broad.h5"
 broad_prior_nopt = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/h5results_nopt/results_small_prior_dim.h5"
 no_pt_eos_no_pt_injection = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/MM_CSE/outdir_noPT/results.h5"
 one_pt_eos_no_pt_injection = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr/MM_CSE/outdir_1PT/results.h5"
+
+Background = "path to background results"
+Foreground = "path to foreground results"
 
 
 injection = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/eos_data/jester_injection_eos_noPT.npz"
@@ -23,6 +27,8 @@ nbreak = injectiondata["nbreak"]
 n_TOV_inj = injectiondata["n_TOV"]
 nsat = 0.16 # nuclear saturation density in fm^-3
 COLORS_DICT = {"prior": "gray", "posterior": "blue"}
+
+"-------------~HElper functions~----------------"
 #----- read files ------
 def get_meta_and_posterior(results_path: str):
     result = InferenceResult.load(results_path)
@@ -31,6 +37,10 @@ def get_meta_and_posterior(results_path: str):
     
     return posterior, metadata
 
+def get_posterior_only(results_path: str):
+    result = InferenceResult.load(results_path)
+    posterior = result.posterior
+    return posterior
 #------ plotting ---------
 def makecorner(results_path: str, corner_amt: int = 2, filepath: str = "", filetype: str = "pdf", trt_dict: dict= {},
                 # tr_dn = None, tr_n_pt = None, tr_nbreak = None
@@ -128,18 +138,16 @@ def plot_posteriors_hist(results_path1: str, results_path2: str, variable_name: 
     plt.close()
     return
 
-#------ bayes factors ------
-deln_prior_at_0 = 1 / 0.32 # the probability density function evaluated in one point of uniform distribution 
-npt_prior_at_0 = 1 / 0.8 
-#TODO: Not sure if correct yet
 
+#------ bayes factors ------
 from scipy.stats import norm
 from scipy.special import logit
 # KDE method of https://github.com/tillahoffmann/asymmetric_kde/blob/master/example.py 
-from asymmetric_kde import ImproperGammaEstimator, ProperGammaEstimator, GaussianEstimator
+# from asymmetric_kde import ImproperGammaEstimator, ProperGammaEstimator, GaussianEstimator
+from pesummary.core.plots.bounded_1d_kde import bounded_1d_kde
 
-
-# NOTE the below functions are copies from the website "https://medium.com/data-science/bounded-kernel-density-estimation-2082dff3f47f"
+# TEST different KDE methods:
+# NOTE the below KDE functions are based off the website "https://medium.com/data-science/bounded-kernel-density-estimation-2082dff3f47f"
 def silverman_bandwidth(x_data: np.ndarray) -> float:
     return (4/(3*x_data.shape[0]))**0.2 * np.std(x_data)
 
@@ -171,43 +179,22 @@ def reflective_kde(x_data: np.ndarray, x_prediction: np.ndarray) -> np.ndarray: 
     # Discard left and right reflected samples and normalize density by 1/3
     return 2 * reflective_densities 
 
-def transformed_kde(x_data: np.ndarray, x_prediction: np.ndarray) -> np.ndarray: # NOTE does not work as the predictions approach zero; as logit(0)= -inf
-    x_data_logit = logit(x_data)
-    x_prediction_logit = logit(x_prediction)
-    densities_logit = basic_kde(x_data_logit, x_prediction_logit)
-    return densities_logit / (x_prediction * (1.0-x_prediction))
+def transformed_kde(samlpes: np.ndarray, prediction: np.ndarray, a= 1e-3, prior_bound =0.32 ) -> np.ndarray: 
+    """
+    Transform the bounded interval [0, prior_bound] to the unbounded (-inf, inf) interval using logits.
+    The boundaries of the sample interval are extended by an ammount a to deal with singularities at 0. 
+    """
+    samlpes_logit = logit((samlpes + a)/ (prior_bound + 2*a))
+    prediction_logit = logit((prediction + a)/(prior_bound + 2*a))
+    densities_logit = basic_kde(samlpes_logit, prediction_logit)
+    deriv = (prior_bound + 2*a) / ((prediction + a)*(a + prior_bound - prediction))
+    return densities_logit * deriv
 
 def weighted_kde(x_data: np.ndarray, x_prediction: np.ndarray) -> np.ndarray:
     h = silverman_bandwidth(x_data)  # Required to evaluate CDF
     area_values = norm.cdf(0.32, x_prediction, h) - norm.cdf(0.0, x_prediction, h)
     basic_densities = basic_kde(x_data, x_prediction, h)
     return basic_densities / area_values
-
-# Below are my own functions again
-def savage_dickey_ratio(posterior: dict):
-
-    # result = InferenceResult.load(results_path)
-    # posterior = result.posterior
-    delta_n = posterior["delta_n"]
-    n_pt = posterior["n_pt"]
-    n_TOV = posterior["n_TOV"] / utils.fm_inv3_to_SI # get n_TOV in fm^-3
-
-    mask = n_pt < n_TOV
-    n_pt = n_pt[mask]
-    delta_n = delta_n[mask]
-
-    deln_kde = gaussian_kde(delta_n)
-    deln_eval = deln_kde.pdf(0.01)
-    # deln_eval = transformed_kde(delta_n, np.array([1e-2]))
-    deln_sddr = deln_eval / deln_prior_at_0 # Devide pdfs avalutated in the same points
-
-    npt_kde = gaussian_kde(n_pt)
-    npt_eval = npt_kde(0.01)
-    # npt_eval = reflective_kde(n_pt, np.array([0]))
-    npt_sddr = npt_eval / npt_prior_at_0
-
-
-    return  deln_sddr, npt_sddr
 
 def compare_kde(posterior: dict):
 
@@ -221,27 +208,37 @@ def compare_kde(posterior: dict):
 
     h = silverman_bandwidth(delta_n)
     scip_kde = gaussian_kde(delta_n, bw_method="silverman")
-    asym_kde = GaussianEstimator(delta_n, )#ProperGammaEstimator(delta_n, h)
+    # asym_kde = GaussianEstimator(delta_n, )#ProperGammaEstimator(delta_n, h)
 
     x_eval = np.linspace(-0.2, 0.4, num= 200)
-    eval_bounded = np.linspace(0, np.nanmax(delta_n), num = 200)
+    # eval_bounded = np.linspace(0, np.nanmax(delta_n), num = 200)
+    eval_bounded = np.linspace(0, 0.32, num = 200)
 
 
     comb_kde_eval = reflective_kde(delta_n, x_eval)
-    # transf_eval = transformed_kde(delta_n, eval_bounded)
+    transf_eval = transformed_kde(delta_n, eval_bounded)
     scip_eval = scip_kde(x_eval)
-    asym_eval = asym_kde.evaluate(eval_bounded)
+    # asym_eval = asym_kde.evaluate(eval_bounded)
+
+    # pesummary kede's
+    reflec = bounded_1d_kde(delta_n, xlow= 0, xhigh= 0.32, method="Reflection")
+    trans = bounded_1d_kde(delta_n, xlow= 0, xhigh= 0.32, method="Transform", smooth=2)
+    periodic = bounded_1d_kde(delta_n, xlow=0, xhigh = 0.32, method= "Periodic")
 
     plt.figure()
 
-    # plt.plot(eval_bounded, transf_eval, label= "transformed kde")
-    plt.plot(x_eval, comb_kde_eval, label= "combined kde")
-    plt.plot(x_eval, scip_eval, label= "kde by scipy")
-    plt.plot(eval_bounded, asym_eval, label= "asymmetric_kde method")
+    plt.plot(eval_bounded, trans(eval_bounded), label= "transform by pesummary")
+    plt.plot(eval_bounded, transf_eval, label= "shifted transform kde", ls="--")
+    
+    # plt.plot(eval_bounded, reflec(eval_bounded), label= "reflection method by pesummary")
+    # plt.plot(eval_bounded, periodic(eval_bounded), label= "periodic method by pesummary")
+    # plt.plot(x_eval, comb_kde_eval, label= "combined kde")
+    # plt.plot(x_eval, scip_eval, label= "kde by scipy")
+    # plt.plot(eval_bounded, asym_eval, label= "asymmetric_kde method")
 
 
     # plt.plot(eval_bounded, comb_bound_eval, label = "truncated mirror")
-    plt.hist(delta_n, bins= 30, label="posterior samples phase transition", density= True)
+    plt.hist(delta_n, bins= 30, label="posterior samples", density= True)
     plt.legend()
     plt.xlabel(r"$\Delta n$")
     savedir = os.path.join(outdir, "kde_posterior_compare.png")
@@ -250,19 +247,52 @@ def compare_kde(posterior: dict):
     print(f"made kde vs posterior plot and saved to {savedir}")
     return 
 
+#Calc savage dickey ratio
+deln_prior_at_0 = 1 / 0.32 # the probability density function evaluated in one point of uniform distribution 
+npt_prior_at_0 = 1 / 0.8 
+def savage_dickey_ratio(posterior: dict):
+    delta_n = posterior["delta_n"]
+    n_pt = posterior["n_pt"]
+    n_TOV = posterior["n_TOV"] / utils.fm_inv3_to_SI # get n_TOV in fm^-3
 
+    mask = n_pt < n_TOV
+    n_pt = n_pt[mask]
+    delta_n = delta_n[mask]
+
+    deln_eval = transformed_kde(delta_n, np.array([0]))
+    deln_sddr = deln_eval / deln_prior_at_0 # Devide pdfs avalutated in the same points
+
+    return  deln_sddr[0]
+
+"---------~Post processing body~-----------------------"
+def calc_SDDR(results_folder: str):
+    sddr_list = []
+    failed_list =[]
+    for i in range(10):
+        try:
+            file_path = f"{results_folder}/outdir_{i}/results.h5"
+            posterior = get_posterior_only(file_path)
+        except:
+            failed_list.append(i)
+            continue
+        sddr = savage_dickey_ratio(posterior)
+        sddr_list.append(sddr_list)
+    return failed_list
+failed = calc_SDDR(Background)
+print(failed)
 # #---------------get bayes factors -------------------------
-posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_nopt)
-posterior_Hnopt, metadata_Hnopt = get_meta_and_posterior(no_pt_eos_no_pt_injection)
+# posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_nopt) #
+# posterior_Hnopt, metadata_Hnopt = get_meta_and_posterior(no_pt_eos_no_pt_injection)
 
-deln_bayes, npt_bayes = savage_dickey_ratio(posterior_Hpt)
+# deln_bayes = savage_dickey_ratio(posterior_Hpt)
 
-log_bayes_factor = metadata_Hnopt["logZ"] - metadata_Hpt["logZ"] #NOTE this will give us the bayes factor of prefering no pt over a pt
-bayes_factor = np.exp(log_bayes_factor) #assumeing the log evidence is a natural logarithm 
+# log_bayes_factor = metadata_Hnopt["logZ"] - metadata_Hpt["logZ"] #NOTE this will give us the bayes factor of prefering no pt over a pt
+# bayes_factor = np.exp(log_bayes_factor) #assumeing the log evidence is a natural logarithm 
 
-print(f"SDDR of deln is {deln_bayes}, SDDR of npt is {npt_bayes}")
-print(f"Bayes factor calculated with logZ from rezults is: {bayes_factor}")
-compare_kde(posterior_Hpt)
+# print(f"SDDR of deln is {deln_bayes}", 
+#       f"Bayes factor calculated with logZ from rezults is: {bayes_factor}")
+
+# compare_kde(posterior_Hpt)
 
 # #------------------Make plots------------------------
 
