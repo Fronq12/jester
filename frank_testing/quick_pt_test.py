@@ -1,5 +1,5 @@
 import jax.numpy as jnp
-from jesterTOV.eos.metamodel.metamodel_CSE_PT import MetaModel_with_CSE_EOS_model # Including PT 
+from jesterTOV.eos.metamodel.metamodel_CSE_PT import MetaModel_with_CSE_PT_EOS_model # Including PT 
 from jesterTOV.tov.data_classes import EOSData
 
 # EOS model settings
@@ -10,7 +10,7 @@ NMAX_NSAT      = 25.0
 
 
 print("Building MetaModel_with_CSE_EOS_model ...")
-eos_model = MetaModel_with_CSE_EOS_model(
+eos_model = MetaModel_with_CSE_PT_EOS_model(
     # ndat_metamodel=NDAT_METAMODEL,
     # nmax_nsat=NMAX_NSAT,
     # nb_CSE=NB_CSE,

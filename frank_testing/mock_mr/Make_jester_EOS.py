@@ -159,7 +159,7 @@ def sample_jester_EOS(n_samples, req_mass):
 
     jax_key       = jax.random.PRNGKey(SEED)
     valid_params:   list[dict] = []
-    # valid_eos_data: list       = []
+    valid_eos_data: list[EOSData]  = []
     n_attempts = n_no_eos = n_no_star = no_large__star = 0
     print(f"sampling {n_samples} EOSs that accomodate stars with mass {req_mass} \n",
           f"This may take some time.....")
@@ -170,7 +170,7 @@ def sample_jester_EOS(n_samples, req_mass):
         n_attempts += 1
 
         try:
-            eos_data = construct_old({**params, "E_sat": E_SAT_FIXED})
+            eos_data: EOSData = construct_old({**params, "E_sat": E_SAT_FIXED})
             # eos_data = eos_model.construct_eos({**params, "E_sat": E_SAT_FIXED, "n_pt": -1, "delta_n" : -1})# type: ignore # Give prior ranges and fix E_sat and nbreak
         except Exception as e:
             print(f"  Attempt {n_attempts} failed: Failed to construct jester EOS")
@@ -193,14 +193,21 @@ def sample_jester_EOS(n_samples, req_mass):
             continue
         
         valid_params.append({"E_sat": E_SAT_FIXED, **params})
-        # valid_eos_data.append(eos_data)
+        valid_eos_data.append(eos_data)
 
         print(f"Sampling done after {n_attempts} attempts \n",
               f"Sampled {len(valid_params)} EOSs"
               )
-    return valid_params, n_attempts
+    return valid_eos_data, valid_params, n_attempts
 
-#-----------------------------
+def sample_Frank_EOS():
+    """
+    TODO
+    This funciton should sample anny amount of EOSs accomodating a required mass
+    It should return a list containing the EOS data and a list containing the EOS parameters
+    """
+    return 
+#---------------------------------------
 
 
 #----------copmare corrected solver and og solver------------------
@@ -407,38 +414,72 @@ def make_injection_npz(eos_data: EOSData, params: dict, add_path: str = "", dn =
 
 
 # ------------sample and built EOS npz--------------
-# params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set .
-print("sampling EOS")
-valid_params, n_attempts = sample_jester_EOS(n_samples= 1, req_mass= 2) # Sampling a jester EOS containing a certain mass 
-params_dict = valid_params[0]
+def construct_eos_pair(npt, delta_n, make_plots = True, acc_mass= 2):
+    """
+    Function to generate an EOS pair with the same MM but different cse and pt paramerters
+    """
 
-# for key in params_dict.keys():
-#     print(key)
-print("nbreak is",params_dict["nbreak"] / nsat)
+    print("sampling EOS")
+    valid_eos_data, valid_params, n_attempts = sample_jester_EOS(n_samples= 1, req_mass= acc_mass) # Sampling a jester EOS containing atleast a mass of acc_mass
+    params_dict = valid_params[0]
 
-eos_no_pt: EOSData = construct({**params_dict, "n_pt": 1.5*nsat, "delta_n" : 0.01}) # Pass None to not force a phase transition 
-# eos_1_pt: EOSData = construct({**params_dict, 
-#                                "n_pt": 1.5* nsat, 
-#                                "delta_n": 1*nsat
-#                                }
-#                              )
+    # for key in params_dict.keys():
+    #     print(key)
+    print("nbreak is",params_dict["nbreak"] / nsat)
 
-make_injection_npz(eos_no_pt, params = params_dict, add_path= "_noPT")
-# make_injection_npz(eos_1_pt, params= params_dict, add_path= "_1PT", dn = 1*nsat, npt= 1.5*nsat)
-# make_MR_ML_Plot(eos_no_pt, "_no_PT")
-# make_MR_ML_Plot(eos_1_pt, "_1PT")
-# make_subplots_microscopic(eos_1_pt,"_1PT")
+    eos_no_pt = valid_eos_data[0]
+    eos_1_pt: EOSData = construct({**params_dict, "n_pt": npt, "delta_n": delta_n})
 
+    make_injection_npz(eos_no_pt, params = params_dict, add_path= "_noPT")
+    make_injection_npz(eos_1_pt, params= params_dict, add_path= "_1PT", dn = 1*nsat, npt= 1.5*nsat)
+    if make_plots:
+        make_MR_ML_Plot(eos_no_pt, "_no_PT")
+        make_MR_ML_Plot(eos_1_pt, "_1PT")
+        make_subplots_microscopic(eos_1_pt,"_1PT")
+        make_subplots_microscopic(eos_no_pt, "_noPT")
 
+    return
 
-print(f"DONE, if no errors u good")
+def make_production_files():
+    """
+    TODO
+    This funciton should take as input:
+        if it is foreground or background
+        how manny data sets are needed 
+        a folder path 
+    Should return
+        A folder with injection eoss
+        A folder with json files 
+        The used file paths 
+    """
+    return 
+#-----------Do some testeing-----------------------
+# # params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set 
+# print("sampling EOS")
+# valid_eos_data, valid_params, n_attempts = sample_jester_EOS(n_samples= 1, req_mass= 2) # Sampling a jester EOS containing a certain mass 
+# params_dict = valid_params[0]
+
+# # for key in params_dict.keys():
+# #     print(key)
+# print("nbreak is",params_dict["nbreak"] / nsat)
+
+# eos_no_pt: EOSData = construct({**params_dict, "n_pt": 1.5*nsat, "delta_n" : 0.01}) # Pass None to not force a phase transition 
+# # eos_1_pt: EOSData = construct({**params_dict, 
+# #                                "n_pt": 1.5* nsat, 
+# #                                "delta_n": 1*nsat
+# #                                }
+# #                              )
+
+# make_injection_npz(eos_no_pt, params = params_dict, add_path= "_noPT")
+# # make_injection_npz(eos_1_pt, params= params_dict, add_path= "_1PT", dn = 1*nsat, npt= 1.5*nsat)
+# # make_MR_ML_Plot(eos_no_pt, "_no_PT")
+# # make_MR_ML_Plot(eos_1_pt, "_1PT")
+# # make_subplots_microscopic(eos_1_pt,"_1PT")
 
 # sol: FamilyData = solver.construct_family(eos_1_pt, 500, 1.0)
 # masses = sol.masses
 # print(np.max(masses))
 
-
-#-----------Do some testeing-----------------------
 # print("testing if jit compatible")
 # f = jax.jit(eos_model.construct_eos)
 # eos_1_pt: EOSData = f(params_dict, 

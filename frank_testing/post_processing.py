@@ -109,15 +109,18 @@ def makecorner(results_path: str, corner_amt: int = 2, filepath: str = "", filet
     print(f"{cut_off_count} samples discarded that correspond to too large density, {len(nbreak)} remain")
     return
 
-def plot_posteriors_hist(results_path1: str, results_path2: str, variable_name: str, var: str, extrapath: str="", filetype: str = "pdf"):
-    result1 = InferenceResult.load(results_path1) #with pt
-    result2 = InferenceResult.load(results_path2) #without pt
-    mask1 = result1.posterior["n_pt"] < (result1.posterior["n_TOV"] / utils.fm_inv3_to_SI) #mask out all pt samples we can not see in ns infernece
-    mask2 = result2.posterior["n_pt"] < (result2.posterior["n_TOV"] / utils.fm_inv3_to_SI)
+def plot_posteriors_hist(posterior1: dict, posterior2: dict, variable_name: str, var: str, extrapath: str="", filetype: str = "pdf"):
+    # result1 = InferenceResult.load(results_path1) #with pt
+    # result2 = InferenceResult.load(results_path2) #without pt
+    # mask1 = result1.posterior["n_pt"] < (result1.posterior["n_TOV"] / utils.fm_inv3_to_SI) #mask out all pt samples we can not see in ns infernece
+    # mask2 = result2.posterior["n_pt"] < (result2.posterior["n_TOV"] / utils.fm_inv3_to_SI)
 
-    res_pt = result1.posterior[var]
+    mask1 = posterior1["n_pt"] < (posterior1["n_TOV"] / utils.fm_inv3_to_SI) #mask out all pt samples we can not see in ns infernece
+    mask2 = posterior2["n_pt"] < (posterior2["n_TOV"] / utils.fm_inv3_to_SI)
+
+    res_pt = posterior1[var]
     res_pt = res_pt[mask1]
-    res_nopt = result2.posterior[var]
+    res_nopt = posterior2[var]
     res_nopt =res_nopt[mask2]
 
     q1 = np.percentile(res_nopt, 50)
@@ -137,8 +140,44 @@ def plot_posteriors_hist(results_path1: str, results_path2: str, variable_name: 
     plt.savefig(savepath)
     plt.close()
     return
+def copmare_bins(posterior1: dict, variable_name: str, var: str, extrapath: str="", filetype: str = "pdf", highbin = 30 ):
+
+    mask1 = posterior1["n_pt"] < (posterior1["n_TOV"] / utils.fm_inv3_to_SI) #mask out all pt samples we can not see in ns infernece
 
 
+    res = posterior1[var]
+    res = res[mask1]
+
+    # q1 = np.percentile(res_nopt, 50)
+    # q2 = np.percentile(res_nopt, 84) # find 84% precent interval
+
+    plt.figure()
+    plt.hist(res, bins= highbin, color= 'b', label= fr"${variable_name}$ {highbin} bins", histtype= "step")
+    plt.hist(res, bins=20, color= "r", label= fr"${variable_name}$ 20 bins", histtype= "step")
+
+    plt.legend()
+    plt.xlabel(fr"${variable_name}$")
+    plt.ylabel(f"posterior samples")
+    savepath = os.path.join(outdir, f"hist_compare{extrapath}.{filetype}")
+    plt.savefig(savepath)
+    plt.close()
+    return
+
+
+def plot_sddr(sddr_nopt: np.ndarray, sddr_1pt: np.ndarray): #Do we use a KDE again? to visualize this?
+    #get log bayesfactor
+    log_sddr_nopt = np.log(sddr_nopt)
+    log_sddr_1pt = np.log(sddr_1pt)
+    plt.figure()
+    plt.hist(log_sddr_nopt, bins=20, label="Background", density= True)
+    plt.hist(log_sddr_1pt, bins=20 , label="Foreground", density= True)
+    plt.legend()
+    plt.xlabel(r"ln$\mathcal{B}$")
+    savepath = os.path.join(outdir, f"bayesfactors.pdf")
+    plt.savefig(savepath)
+    plt.close()
+    print(f"Bayes factor plot saved to {savepath}")
+    return
 #------ bayes factors ------
 from scipy.stats import norm
 from scipy.special import logit
@@ -264,31 +303,81 @@ def savage_dickey_ratio(posterior: dict):
 
     return  deln_sddr[0]
 
+def compare_sddr(posterior: dict, Bayes_Factor):
+
+    delta_n = posterior["delta_n"]
+    n_pt = posterior["n_pt"]
+    n_TOV = posterior["n_TOV"] / utils.fm_inv3_to_SI # get n_TOV in fm^-3
+
+    mask = n_pt < n_TOV
+    n_pt = n_pt[mask]
+    delta_n = delta_n[mask]
+
+    # Get sddr
+    trans = transformed_kde(delta_n, np.array([0]))[0] / deln_prior_at_0
+    refl = reflective_kde(delta_n, np.array([0]))[0] / deln_prior_at_0
+
+    hist, _ = np.histogram(delta_n, bins= 30, density= True)
+    hist_sddr = hist[0] / deln_prior_at_0
+
+    gaussian = gaussian_kde(delta_n)
+    gaussian_sddr = gaussian.pdf(0)[0] / deln_prior_at_0
+
+
+    BminT = Bayes_Factor - trans
+    BminR = Bayes_Factor - refl
+    BminH = Bayes_Factor - hist_sddr
+    BminG = Bayes_Factor - gaussian_sddr
+
+    sddr_ditc = {
+        "trans" : [trans, BminT], 
+        "refl"  : [refl, BminR],
+        "hist"  : [hist_sddr, BminH], 
+        "gaus"  : [gaussian_sddr, BminG]
+    }
+
+    print(
+        f"The traditional BF gives abt {Bayes_Factor:.4f} \n",
+        f"The transformation method differes abt {BminT:.4f} from traditional BF, thats a factor difference of {(1 - trans / Bayes_Factor):.4f} \n",
+        f"The reflection method differes abt {BminR:.4f} from traditional BF, thats a factor differnece of {(1 - refl / Bayes_Factor):.4f} \n",
+        f"The histogram method differes abt {BminH:.4f} from traditional BF, thats a factor difference of {(1 - hist_sddr / Bayes_Factor):.4f} \n",
+        f"The gaussian method differes abt {BminG:.4f} from traditional BF, thats a factor difference of {(1 - gaussian_sddr / Bayes_Factor):.4f} \n"
+        )
+    
+    return sddr_ditc
+
 "---------~Post processing body~-----------------------"
 def calc_SDDR(results_folder: str):
     sddr_list = []
     failed_list =[]
-    for i in range(10):
+    for i in range(100):
         try:
             file_path = f"{results_folder}/outdir_{i}/results.h5"
-            posterior = get_posterior_only(file_path)
+            os.stat(file_path)
+            # posterior = get_posterior_only(file_path)
         except:
             failed_list.append(i)
             continue
+        posterior = get_posterior_only(file_path)
         sddr = savage_dickey_ratio(posterior)
         sddr_list.append(sddr_list)
-    return failed_list
-failed = calc_SDDR(Background)
-print(failed)
-# #---------------get bayes factors -------------------------
-# posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_nopt) #
-# posterior_Hnopt, metadata_Hnopt = get_meta_and_posterior(no_pt_eos_no_pt_injection)
+
+    sddr_array = np.array(sddr_list)
+    return sddr_array, failed_list
+# sddr, failed = calc_SDDR(Background)
+# print(failed)
+#---------------get bayes factors -------------------------
+posterior_Hpt, metadata_Hpt = get_meta_and_posterior(broad_prior_nopt) #
+posterior_Hnopt, metadata_Hnopt = get_meta_and_posterior(no_pt_eos_no_pt_injection)
 
 # deln_bayes = savage_dickey_ratio(posterior_Hpt)
 
-# log_bayes_factor = metadata_Hnopt["logZ"] - metadata_Hpt["logZ"] #NOTE this will give us the bayes factor of prefering no pt over a pt
-# bayes_factor = np.exp(log_bayes_factor) #assumeing the log evidence is a natural logarithm 
+log_bayes_factor = metadata_Hnopt["logZ"] - metadata_Hpt["logZ"] #NOTE this will give us the bayes factor of prefering no pt over a pt
+bayes_factor = np.exp(log_bayes_factor) #assumeing the log evidence is a natural logarithm 
 
+sddr_dict = compare_sddr(posterior_Hpt, bayes_factor)
+
+copmare_bins(posterior_Hpt, r"\Delta n", "delta_n", "_deltan", "png")
 # print(f"SDDR of deln is {deln_bayes}", 
 #       f"Bayes factor calculated with logZ from rezults is: {bayes_factor}")
 
