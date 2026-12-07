@@ -477,7 +477,7 @@ def make_injection_npz(
     #     print("saveing npz wihtout pt parameters")
 
     np.savez(
-        f"{folder_path}/_injection{add_path}.npz",
+        f"{folder_path}/injection{add_path}.npz",
         masses_EOS = M,
         radii_EOS = R,
         n = ns, 
@@ -518,10 +518,73 @@ def make_json_config(mass, radius, folder_path: str, add_path: str, N: int):
     # print(config)
 
     ## Save configuration as json file, use indent to make it more easy to read
-    file_path = f"{folder_path}/mock_MR_{add_path}.json" #os.path.join(folder_path, add_path)
+    file_path = f"{folder_path}/mock_MR{add_path}.json" #os.path.join(folder_path, add_path)
     with open(file_path, "w") as f:
         json.dump(config,f, indent= 4)
 
+# make yaml file NOTE this might need not be done this way 
+def make_yaml_file(folder_path: str, add_path: str, json_direction: str, npz_direction: str):
+
+    save_path = f"{folder_path}/config{add_path}.yaml"
+    with open(save_path, "w") as f:
+        f.write(f"""
+seed: 42
+dry_run: false
+validate_only: false
+
+eos:
+    type: metamodel_cse_pt
+    ndat_metamodel: 100
+    nmax_nsat: 25.0
+    nb_CSE: 8
+    crust_name: DH
+
+tov:
+    type: gr_pt
+    min_nsat_TOV: 0.75
+    ndat_TOV: 100
+    nb_masses: 100
+
+prior:
+    specification_file: prior.prior
+
+likelihoods:
+    - type: constraints_eos
+      enabled: true
+    - type: mock_mr
+      enabled: true
+      json_file: ./{json_direction}/mock_MR{add_path}.json
+      N_masses_evaluation: 1000
+      N_masses_batch_size: 1000
+      seed: 42
+    - type: radio
+      enabled: true
+      pulsars:
+        - name: J1614-2230
+          mass_mean: 1.937
+          mass_std: 0.014
+        - name: J0740+6620
+          mass_mean: 2.08
+          mass_std: 0.07
+
+sampler:
+    type: smc-rw
+    n_particles: 5000
+    n_mcmc_steps: 10
+    target_ess: 0.9
+    random_walk_sigma: 0.1
+    output_dir: ./outdir{add_path}/
+
+postprocessing:
+    enabled: true
+    make_cornerplot: true
+    make_massradius: true
+    make_pressuredensity: true
+    make_histograms: true
+    injection_eos_path: ./{npz_direction}/injection{add_path}.npz
+"""
+        )
+    return 
 #-------------------------------------
 
 
@@ -574,6 +637,8 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
     if not os.path.exists(folder_json):
         os.makedirs(folder_json)
 
+    big_folder = os.path.join(OUTDIR, injection_folder) #folder containing all injection folders 
+
     # Generate injection files
     if foreground:
         eos_list, param_list = sample_Frank_EOS(n_samples, req_mass)
@@ -585,7 +650,8 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
         eos_data = eos_list[0]
         params = param_list[0]
         mass, radius = make_injection_npz(eos_data, params, folder_path= folder_inj, add_path=f"_{i}")
-        make_json_config(mass, radius, folder_path= folder_json, add_path= f"{i}", N= n_detections)
+        make_json_config(mass, radius, folder_path= folder_json, add_path= f"_{i}", N= n_detections)
+        make_yaml_file(folder_path= big_folder, add_path= f"_{i}", json_direction= "json_files", npz_direction= "injections")
 
     print(f"saved {n_data} mock data sets \n"
           f"saved the npz files to {folder_inj} \n"
@@ -594,8 +660,8 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
 
 
 #-----------Do some testeing-----------------------
-make_production_files(n_samples=1, injection_folder= "foreground", req_mass= 2, foreground= True)
-make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
+make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
+# make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
 
 
 # # params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set 
