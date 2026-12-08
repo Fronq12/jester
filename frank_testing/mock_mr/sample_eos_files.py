@@ -580,7 +580,7 @@ sampler:
     n_mcmc_steps: 10
     target_ess: 0.9
     random_walk_sigma: 0.1
-    output_dir: ./outdir{add_path}/
+    output_dir: ./outdirs/outdir{add_path}/
 
 postprocessing:
     enabled: true
@@ -667,10 +667,10 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
 
 
 #-----------Do some testeing-----------------------
-# make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
-# make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
+make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
+make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
 
-construct_eos_pair(1.5*nsat, nsat)
+# construct_eos_pair(1.5*nsat, nsat)
 
 # # params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set 
 # print("sampling EOS")
