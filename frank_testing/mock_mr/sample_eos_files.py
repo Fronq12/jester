@@ -14,6 +14,7 @@ import json
 
 np.random.seed(41) # for reproducibility
 SEED = 41
+from pathlib import Path
 
 from jesterTOV.eos.metamodel.metamodel_CSE import MetaModel_with_CSE_EOS_model
 from jesterTOV.eos.metamodel.metamodel_CSE_PT import MetaModel_with_CSE_PT_EOS_model # Including PT 
@@ -26,11 +27,16 @@ from jesterTOV.tov.data_classes import FamilyData
 
 
 #_____paths__________
-jester_eos_path = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/eos_data/jester_eos.npz"
-figures_path = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/figures"
-path_to_eos_folder = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/eos_data"
-OUTDIR = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr"
+# jester_eos_path = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/eos_data/jester_eos.npz"
+# figures_path = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/figures"
+# path_to_eos_folder = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/eos_data"
+# OUTDIR = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr"
 
+OUTDIR = Path(__file__).resolve().parent # Folder path where this script is saved 
+path_to_eos_folder = f"{OUTDIR.parent}/eos_data"
+figures_path = os.path.join(OUTDIR,"figures") # Make figures folder
+if not os.path.exists(figures_path):
+    os.makedirs(figures_path)
 
 
 # Constands 
@@ -44,7 +50,6 @@ MINMASS = 0.75 # the minnimum solar mass for the mock observations
 N_MOCKDATA = 100 # the number of mock measurements
 
 # EOS model settings 
-crazy_eos = np.load(jester_eos_path, 'r')
 solver = gr_pt.GRptTOVSolver()
 solver2 = gr.GRTOVSolver()
 # solver.construct_family  can be used to make M R and Lambda plots without doing this ourselves manually!!
@@ -112,7 +117,9 @@ def _build_pt_prior(nb_cse: int)-> CombinePrior:
 
 PRIOR_PT = _build_pt_prior(NB_CSE)
 
-def build_specific_EOS(crazy_eos):
+def build_specific_EOS(eos_path):
+    "Takes any npz with EOS parameters"
+    crazy_eos = np.load(eos_path, 'r')
     # Define the nuclear empirical parameters (NEPs) -- all in MeV
     params_dict = {"E_sat": crazy_eos["E_sat"], # saturation parameters
                 "K_sat": crazy_eos["K_sat"],
@@ -554,8 +561,8 @@ likelihoods:
     - type: mock_mr
       enabled: true
       json_file: ./{json_direction}/mock_MR{add_path}.json
-      N_masses_evaluation: 1000
-      N_masses_batch_size: 1000
+      N_masses_evaluation: 200
+      N_masses_batch_size: 200
       seed: 42
     - type: radio
       enabled: true
@@ -569,7 +576,7 @@ likelihoods:
 
 sampler:
     type: smc-rw
-    n_particles: 5000
+    n_particles: 2000
     n_mcmc_steps: 10
     target_ess: 0.9
     random_walk_sigma: 0.1
@@ -589,7 +596,7 @@ postprocessing:
 
 
 "-----Generate injection EOS fodlers and files-----"
-def construct_eos_pair(npt, delta_n, make_plots = True, acc_mass= 2):
+def construct_eos_pair(npt: float, delta_n: float, make_plots = True, acc_mass= 2):
     """
     Function to generate an EOS pair with the same MM but different cse and pt paramerters
     """
@@ -660,9 +667,10 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
 
 
 #-----------Do some testeing-----------------------
-make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
+# make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
 # make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
 
+construct_eos_pair(1.5*nsat, nsat)
 
 # # params_dict = build_specific_EOS(crazy_eos) # Generateing one spesific EOS data set 
 # print("sampling EOS")
