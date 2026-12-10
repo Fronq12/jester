@@ -16,6 +16,10 @@ np.random.seed(41) # for reproducibility
 SEED = 41
 from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2] # make shure that jester is actually found, only needed when calling outside jester
+print(PROJECT_ROOT)
+JESTER_PATH = PROJECT_ROOT / "jester"
+print(JESTER_PATH)
 from jesterTOV.eos.metamodel.metamodel_CSE import MetaModel_with_CSE_EOS_model
 from jesterTOV.eos.metamodel.metamodel_CSE_PT import MetaModel_with_CSE_PT_EOS_model # Including PT 
 from jesterTOV.tov.data_classes import EOSData
