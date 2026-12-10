@@ -7,7 +7,7 @@ It contains some funcions to gnerate plots of the sampled EOSs.
 import numpy as np
 import os
 import matplotlib.pyplot as plt
-import jesterTOV.utils as utils
+
 import jax
 import jax.numpy as jnp
 import json
@@ -15,11 +15,19 @@ import json
 np.random.seed(41) # for reproducibility
 SEED = 41
 from pathlib import Path
+import sys
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2] # make shure that jester is actually found, only needed when calling outside jester
+# make shure that jester is actually found 
+PROJECT_ROOT = Path(__file__).resolve().parents[2] 
 print(PROJECT_ROOT)
 JESTER_PATH = PROJECT_ROOT / "jester"
 print(JESTER_PATH)
+
+sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(JESTER_PATH))
+
+
+import jesterTOV.utils as utils
 from jesterTOV.eos.metamodel.metamodel_CSE import MetaModel_with_CSE_EOS_model
 from jesterTOV.eos.metamodel.metamodel_CSE_PT import MetaModel_with_CSE_PT_EOS_model # Including PT 
 from jesterTOV.tov.data_classes import EOSData
