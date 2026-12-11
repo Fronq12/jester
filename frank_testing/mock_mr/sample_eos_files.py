@@ -45,10 +45,8 @@ from jesterTOV.tov.data_classes import FamilyData
 # OUTDIR = "/Users/franksnijder/Desktop/uni/Master_Thesis/jester/frank_testing/mock_mr"
 
 OUTDIR = Path(__file__).resolve().parent # Folder path where this script is saved 
-path_to_eos_folder = f"{OUTDIR.parent}/eos_data"
-figures_path = os.path.join(OUTDIR,"figures") # Make figures folder
-if not os.path.exists(figures_path):
-    os.makedirs(figures_path)
+path_to_eos_folder = f"{OUTDIR.parent}/eos_data" # Seperate EOS folder 
+figures_path = os.path.join(OUTDIR,"figures") # Figures folder
 
 
 # Constands 
@@ -62,6 +60,8 @@ MINMASS = 0.75 # the minnimum solar mass for the mock observations
 N_MOCKDATA = 100 # the number of mock measurements
 
 # EOS model settings 
+# TODO This should be changed as now you use a solver that takes into account phase transitions while the solver used in inference doesn't 
+    # this does not have to influence the inference results as for now we only use M R data, it is still ambiguous
 solver = gr_pt.GRptTOVSolver()
 solver2 = gr.GRTOVSolver()
 # solver.construct_family  can be used to make M R and Lambda plots without doing this ourselves manually!!
@@ -84,8 +84,8 @@ print(f"jitting the construction function")
 construct = jax.jit(eos_model.construct_eos)
 construct_old = jax.jit(eos_model_old.construct_eos)
 
-"---------- Helper functions -------------------"
-#----- prior building-----------
+"---------------------------------- Helper functions -----------------------------------------------"
+#-------------- prior building ----------------------
 #prior for jester EOS
 def _build_prior(nb_cse: int) -> CombinePrior:
     priors: list = [
@@ -129,6 +129,7 @@ def _build_pt_prior(nb_cse: int)-> CombinePrior:
 
 PRIOR_PT = _build_pt_prior(NB_CSE)
 
+# NOTE this function is ueseful when we whan to built an eos with the same MM parameters as some imput eos:
 def build_specific_EOS(eos_path):
     "Takes any npz with EOS parameters"
     crazy_eos = np.load(eos_path, 'r')
@@ -160,7 +161,7 @@ def build_specific_EOS(eos_path):
 
     return params_dict
 
-#-----Sample functions--------
+#-------------------------- Sample functions -------------------------------
 
 def sample_params(jax_key: jax.Array) -> dict[str, float]:
     samples = PRIOR.sample(jax_key, 1)
@@ -255,14 +256,14 @@ def sample_jester_EOS(n_samples, req_mass):
         valid_params.append({"E_sat": E_SAT_FIXED, **params})
         valid_eos_data.append(eos_data)
 
-        print(f"Sampling done after {n_attempts} attempts \n",
-              f"Sampled {len(valid_params)} EOSs"
-              )
+    print(f"Sampling done after {n_attempts} attempts \n",
+            f"Sampled {len(valid_params)} EOSs"
+            )
     return valid_eos_data, valid_params
 
 def sample_Frank_EOS(n_samples, req_mass):
     """
-    TODO
+    TODO 
     This funciton should sample anny amount of EOSs accomodating a required mass
     It should return a list containing the EOS data and a list containing the EOS parameters
     It should sample the pt parameters as well
@@ -311,13 +312,13 @@ def sample_Frank_EOS(n_samples, req_mass):
         valid_params.append({"E_sat": E_SAT_FIXED, **params})
         valid_eos_data.append(eos_data)
 
-        print(f"Sampling done after {n_attempts} attempts \n",
-              f"Sampled {len(valid_params)} EOSs"
-              )
+    print(f"Sampling done after {n_attempts} attempts \n",
+            f"Sampled {len(valid_params)} EOSs"
+            )
     return valid_eos_data, valid_params
 #---------------------------------------
 
-#----------copmare corrected solver and og solver------------------
+#---------------- copmare corrected solver and og solver -------------------------------
 def read_input_eos(data):
     with open(data, 'r') as f:
         lines = f.readlines()
@@ -364,6 +365,9 @@ def compare_solvers(eos_data,
     radii_1 = radii_1[mask]
     radii_2 = radii_2[mask]
 
+    if not os.path.exists(figures_path):
+        os.makedirs(figures_path)
+
     plt.figure()
     plt.plot(radii_1, masses_1, label = "original solver")
     plt.plot(radii_2, masses_2, label = "corrected solver", ls= "--")
@@ -374,9 +378,8 @@ def compare_solvers(eos_data,
     plt.close()
     print(f"DONE")
     return 
-#------------------------------------------------------------------
 
-#--------plot functions-------
+#------------------------- plot functions -----------------
 
 def get_nTOV(eos_data: EOSData):
     sol: FamilyData = solver.construct_family(eos_data, 200, 1.0)
@@ -410,6 +413,8 @@ def make_subplots_microscopic(eos_data,
     es_plots = es_plots[cond]
     ps_plots = ps_plots[cond]
     cs2 = cs2[cond]
+    if not os.path.exists(figures_path):
+        os.makedirs(figures_path)
     # p(n)
     plt.subplot(221)
     plt.plot(ns_plots, ps_plots)
@@ -454,6 +459,8 @@ def make_MR_ML_Plot(eos_data,
     radii = radii[mask]
     Lambdas = Lambdas[mask]
 
+    if not os.path.exists(figures_path):
+        os.makedirs(figures_path)
     # M(R) plot
     plt.subplot(121)
     plt.plot(radii, masses)
@@ -473,9 +480,8 @@ def make_MR_ML_Plot(eos_data,
     print(f"mass radius plot saved to {figures_path}/M_R_Λ{add_path}.pdf")
     print(f"the max mass is {np.max(masses)}")
 
-#-----------------------------
 
-#--------injection file functions------
+#----------------- injection file functions --------------------
 def make_injection_npz(
         eos_data: EOSData, 
         params: dict, 
@@ -541,7 +547,7 @@ def make_json_config(mass, radius, folder_path: str, add_path: str, N: int):
     with open(file_path, "w") as f:
         json.dump(config,f, indent= 4)
 
-# make yaml file NOTE this might need not be done this way 
+# make yaml file NOTE this will need tweeking to optimize inference speed
 def make_yaml_file(folder_path: str, add_path: str, json_direction: str, npz_direction: str):
 
     save_path = f"{folder_path}/config{add_path}.yaml"
@@ -604,7 +610,6 @@ postprocessing:
 """
         )
     return 
-#-------------------------------------
 
 
 "-----Generate injection EOS fodlers and files-----"
@@ -624,6 +629,9 @@ def construct_eos_pair(npt: float, delta_n: float, make_plots = True, acc_mass= 
     eos_no_pt = valid_eos_data[0]
     eos_1_pt: EOSData = construct({**params_dict, "n_pt": npt, "delta_n": delta_n})
 
+    if not os.path.exists(path_to_eos_folder):
+        os.makedirs(path_to_eos_folder)
+
     make_injection_npz(eos_no_pt, params= params_dict, folder_path= path_to_eos_folder, add_path= "_noPT")
     make_injection_npz(eos_1_pt, params= {**params_dict, "n_pt": npt, "delta_n": delta_n}, folder_path= path_to_eos_folder, add_path= "_1PT")
     if make_plots:
@@ -636,7 +644,7 @@ def construct_eos_pair(npt: float, delta_n: float, make_plots = True, acc_mass= 
 
 def make_production_files(n_samples: int, injection_folder: str, req_mass: int, foreground= False, n_detections: int = N_MOCKDATA):
     """
-    TODO: update docs 
+    TODO: update this exlpanation
     This funciton should take as input:
         if it is foreground or background
         how manny data sets are needed 
@@ -679,7 +687,8 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
 
 
 #-----------Do some testeing-----------------------
-make_production_files(n_samples=2, injection_folder= "foreground", req_mass= 2, foreground= True)
+make_production_files(n_samples=3, injection_folder= "foreground", req_mass= 2, foreground= True)
+
 make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
 
 # construct_eos_pair(1.5*nsat, nsat)
