@@ -169,6 +169,7 @@ class MetaModel_with_CSE_PT_EOS_model(Interpolate_EOS_model):
         #Set the break density to the onset density if n_pt < nbreak
         break_cond = (n_pt >=0) & (n_pt < nbreak)
         nbreak = jnp.where(break_cond, n_pt, nbreak)
+        params["nbreak"] = nbreak #TODO not sure if this should be done 
 
         # Convert individual CSE grid point parameters to arrays
         ngrids_u = jnp.array([params[f"n_CSE_{i}_u"] for i in range(self.nb_CSE)])
