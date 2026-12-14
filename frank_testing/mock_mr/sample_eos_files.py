@@ -1,24 +1,13 @@
 """
-This script contains functions that can be used to sample MM + CSE and MM + PT CSE EOSs. 
+This script contains functions that can be used to sample MM + CSE and MM + PT CSE EOSs, forced to contain a desired mass. 
 It contains functions that build mock EOS data sets and inference injection files. 
-It contains some funcions to gnerate plots of the sampled EOSs.
+It contains some funcions to generate plots of the sampled EOSs.
 """
 
-import numpy as np
-import os
-import matplotlib.pyplot as plt
-
-import jax
-import jax.numpy as jnp
-import json
-
-np.random.seed(41) # for reproducibility
-SEED = 41
-from pathlib import Path
 import sys
-
-# make shure that jester is actually found 
-PROJECT_ROOT = Path(__file__).resolve().parents[2] 
+from pathlib import Path
+# make shure that jester is actually found in the python path 
+PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[n] should represent how manny directories jester is up. 
 print(PROJECT_ROOT)
 JESTER_PATH = PROJECT_ROOT / "jester"
 print(JESTER_PATH)
@@ -26,6 +15,15 @@ print(JESTER_PATH)
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(JESTER_PATH))
 
+import os
+
+import numpy as np
+import matplotlib.pyplot as plt
+import jax
+import jax.numpy as jnp
+import json
+
+SEED = 41
 
 import jesterTOV.utils as utils
 from jesterTOV.eos.metamodel.metamodel_CSE import MetaModel_with_CSE_EOS_model
@@ -55,15 +53,17 @@ MAX_ATTEMPTS = 500
 nsat = 0.16 # nuclear saturation density in fm^-3
 NBREAK = 1.5* nsat
 
-# Constants for mock data generation
+# Mock data varable settings 
 MINMASS = 0.75 # the minnimum solar mass for the mock observations 
-N_MOCKDATA = 100 # the number of mock measurements
+N_EOS = 3 # the number of true different EOSs
+N_MOCKDATA = 100 # the number of mock NS measurements
+REQ_MASS = 2 # a mass that we want the EOS to be able to stabally reach
 
 # EOS model settings 
 # TODO This should be changed as now you use a solver that takes into account phase transitions while the solver used in inference doesn't 
     # this does not have to influence the inference results as for now we only use M R data, it is still ambiguous
-solver = gr_pt.GRptTOVSolver()
-solver2 = gr.GRTOVSolver()
+solver = gr.GRTOVSolver()
+solver2 = gr_pt.GRptTOVSolver()
 # solver.construct_family  can be used to make M R and Lambda plots without doing this ourselves manually!!
 
 print(f"building the EOS model")
@@ -86,8 +86,9 @@ construct_old = jax.jit(eos_model_old.construct_eos)
 
 "---------------------------------- Helper functions -----------------------------------------------"
 #-------------- prior building ----------------------
+
 #prior for jester EOS
-def _build_prior(nb_cse: int) -> CombinePrior:
+def _build_prior(nb_cse: int)-> tuple[CombinePrior, list]: # -> CombinePrior:
     priors: list = [
         UniformPrior(150.0,   300.0,  ["K_sat"]),
         UniformPrior(-500.0, 1100.0,  ["Q_sat"]),
@@ -99,15 +100,16 @@ def _build_prior(nb_cse: int) -> CombinePrior:
         UniformPrior(-2500.0, 1500.0, ["Z_sym"]),
         UniformPrior(0.16,     0.32,    ["nbreak"]), # comment out if we will pass this manually 
     ]
+    # priors: list = priors
     for _i in range(nb_cse):
         priors.append(UniformPrior(0.0, 1.0, [f"n_CSE_{_i}_u"]))
         priors.append(UniformPrior(0.0, 1.0, [f"cs2_CSE_{_i}"]))
     priors.append(UniformPrior(0.0, 1.0, [f"cs2_CSE_{nb_cse}"]))
-    return CombinePrior(priors)
+    return CombinePrior(priors), priors
 
-PRIOR = _build_prior(NB_CSE)
+PRIOR, prior_list = _build_prior(NB_CSE)
 #prior for Frank EOS
-def _build_pt_prior(nb_cse: int)-> CombinePrior:
+def _build_pt_prior(nb_cse: int)-> tuple[CombinePrior, list]:
     priors: list = [
         UniformPrior(150.0,   300.0,  ["K_sat"]),
         UniformPrior(-500.0, 1100.0,  ["Q_sat"]),
@@ -118,18 +120,20 @@ def _build_pt_prior(nb_cse: int)-> CombinePrior:
         UniformPrior(-800.0,  800.0,  ["Q_sym"]),
         UniformPrior(-2500.0, 1500.0, ["Z_sym"]),
         UniformPrior(0.16,     0.32,  ["nbreak"]), # comment out if we will pass this manually 
-        UniformPrior(0,        0.8,   ["n_pt"]), 
+        UniformPrior(0.16,        0.64,   ["n_pt"]), 
         UniformPrior(0,        0.32,  ["delta_n"])
     ]
+    # priors: list = pt_priors
     for _i in range(nb_cse):
         priors.append(UniformPrior(0.0, 1.0, [f"n_CSE_{_i}_u"]))
         priors.append(UniformPrior(0.0, 1.0, [f"cs2_CSE_{_i}"]))
     priors.append(UniformPrior(0.0, 1.0, [f"cs2_CSE_{nb_cse}"]))
-    return CombinePrior(priors)
+    return CombinePrior(priors), priors
 
-PRIOR_PT = _build_pt_prior(NB_CSE)
+PRIOR_PT, pt_prior_list = _build_pt_prior(NB_CSE)
 
 # NOTE this function is ueseful when we whan to built an eos with the same MM parameters as some imput eos:
+np.random.seed(41) # for reproducibility
 def build_specific_EOS(eos_path):
     "Takes any npz with EOS parameters"
     crazy_eos = np.load(eos_path, 'r')
@@ -146,8 +150,8 @@ def build_specific_EOS(eos_path):
                 }
 
     # Define the breakdown density -- this is usually between 1-2 nsat
-    nbreak = NBREAK
-    params_dict["nbreak"] = nbreak
+    # nbreak = NBREAK
+    params_dict["nbreak"] = crazy_eos["nbreak"]
 
     # Need to add the CSE gridpoints parameters
     # NOTE: the final density point is fixed to the maximum density, so we only need to add nb_CSE parameters for the n_CSE_i_u, and nb_CSE+1 parameters for the cs2_CSE_i
@@ -199,7 +203,7 @@ def has_valid_star(eos_data) -> bool:
     return False
 
 def has_large_star(eos_data, req_mass) -> bool:
-    for pc_si in [1e35, 3e35, 8e35]:
+    for pc_si in [1e34, 5e34, 1e35, 5e35]:
         try:
             pc_geom = pc_si * utils.pressure_SI_to_geometric
             sol = solver.solve(eos_data, pc_geom, {})
@@ -244,10 +248,10 @@ def sample_jester_EOS(n_samples, req_mass):
             n_no_eos += 1
             continue
 
-        if not has_valid_star(eos_data):
-            print(f"  Attempt {n_attempts} failed: no valid star found")
-            n_no_star += 1
-            continue
+        # if not has_valid_star(eos_data):
+        #     print(f"  Attempt {n_attempts} failed: no valid star found")
+        #     n_no_star += 1
+        #     continue
         if not has_large_star(eos_data, req_mass):
             print(f" Attempt {n_attempts} failed; no large enough star")
             no_large__star += 1
@@ -300,10 +304,10 @@ def sample_Frank_EOS(n_samples, req_mass):
             n_no_eos += 1
             continue
 
-        if not has_valid_star(eos_data):
-            print(f"  Attempt {n_attempts} failed: no valid star found")
-            n_no_star += 1
-            continue
+        # if not has_valid_star(eos_data):
+        #     print(f"  Attempt {n_attempts} failed: no valid star found")
+        #     n_no_star += 1
+        #     continue
         if not has_large_star(eos_data, req_mass):
             print(f" Attempt {n_attempts} failed; no large enough star")
             no_large__star += 1
@@ -548,12 +552,11 @@ def make_json_config(mass, radius, folder_path: str, add_path: str, N: int):
         json.dump(config,f, indent= 4)
 
 # make yaml file NOTE this will need tweeking to optimize inference speed
-def make_yaml_file(folder_path: str, add_path: str, json_direction: str, npz_direction: str):
+def make_yaml_file(folder_path: str, add_path: str, json_direction: str, npz_direction: str, nb_cse: int):
 
     save_path = f"{folder_path}/config{add_path}.yaml"
     with open(save_path, "w") as f:
-        f.write(f"""
-seed: 42
+        f.write(f"""seed: 42
 dry_run: false
 validate_only: false
 
@@ -561,7 +564,7 @@ eos:
     type: metamodel_cse_pt
     ndat_metamodel: 100
     nmax_nsat: 25.0
-    nb_CSE: 8
+    nb_CSE: {nb_cse}
     crust_name: DH
 
 tov:
@@ -611,6 +614,42 @@ postprocessing:
         )
     return 
 
+
+def make_prior_file(folder_path: str, foreground = False):
+    save_path = f"{folder_path}/prior.prior"
+    if foreground:
+        pt_priors = pt_prior_list
+        with open(save_path, "w") as f:
+            f.write(f"""E_sat = UniformPrior(-16.1, -15.9, parameter_names=["E_sat"])
+K_sat = {pt_priors[0]}
+Q_sat = {pt_priors[1]}
+Z_sat = {pt_priors[2]}
+E_sym = {pt_priors[3]}
+L_sym = {pt_priors[4]}
+K_sym = {pt_priors[5]}
+Q_sym = {pt_priors[6]}
+Z_sym = {pt_priors[7]}
+nbreak = {pt_priors[8]}
+n_pt = {pt_priors[9]}
+delta_n = {pt_priors[10]}            
+            """
+            )
+    else:
+        priors = prior_list
+        with open(save_path, "w") as f:
+            f.write(f"""E_sat = UniformPrior(-16.1, -15.9, parameter_names=["E_sat"])
+K_sat = {priors[0]}
+Q_sat = {priors[1]}
+Z_sat = {priors[2]}
+E_sym = {priors[3]}
+L_sym = {priors[4]}
+K_sym = {priors[5]}
+Q_sym = {priors[6]}
+Z_sym = {priors[7]}
+nbreak = {priors[8]}          
+            """
+            )
+    return
 
 "-----Generate injection EOS fodlers and files-----"
 def construct_eos_pair(npt: float, delta_n: float, make_plots = True, acc_mass= 2):
@@ -669,8 +708,10 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
     # Generate injection files
     if foreground:
         eos_list, param_list = sample_Frank_EOS(n_samples, req_mass)
+        nb_cse = NB_CSE - 1 
     else:
         eos_list, param_list = sample_jester_EOS(n_samples, req_mass)
+        nb_cse = NB_CSE
 
     n_data = len(eos_list)
     for i in range(n_data):
@@ -678,18 +719,19 @@ def make_production_files(n_samples: int, injection_folder: str, req_mass: int, 
         params = param_list[0]
         mass, radius = make_injection_npz(eos_data, params, folder_path= folder_inj, add_path=f"_{i}")
         make_json_config(mass, radius, folder_path= folder_json, add_path= f"_{i}", N= n_detections)
-        make_yaml_file(folder_path= big_folder, add_path= f"_{i}", json_direction= "json_files", npz_direction= "injections")
+        make_yaml_file(folder_path= big_folder, add_path= f"_{i}", json_direction= "json_files", npz_direction= "injections", nb_cse= nb_cse)
 
+    make_prior_file(folder_path= big_folder, foreground= foreground)
     print(f"saved {n_data} mock data sets \n"
           f"saved the npz files to {folder_inj} \n"
           f"saved the jsnon files to {folder_json}")
     return 
 
+make_production_files(n_samples= N_EOS, injection_folder= "foreground", req_mass= REQ_MASS, foreground= True) # make foreground files
+
+make_production_files(n_samples= N_EOS, injection_folder= "background", req_mass= REQ_MASS, foreground= False) # make background files 
 
 #-----------Do some testeing-----------------------
-make_production_files(n_samples=3, injection_folder= "foreground", req_mass= 2, foreground= True)
-
-make_production_files(n_samples=1, injection_folder= "background", req_mass= 2, foreground= False)
 
 # construct_eos_pair(1.5*nsat, nsat)
 
